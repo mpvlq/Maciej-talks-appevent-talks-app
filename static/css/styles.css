@@ -375,6 +375,18 @@ body.dark-theme .ambient-glow {
     transform: rotate(15deg);
 }
 
+body.light-theme .theme-toggle-btn {
+    color: hsl(45, 100%, 45%);
+    border-color: rgba(202, 138, 4, 0.4);
+    background: rgba(234, 179, 8, 0.05);
+}
+
+body.light-theme .theme-toggle-btn:hover {
+    border-color: hsl(45, 100%, 40%);
+    color: hsl(45, 100%, 40%);
+    background: rgba(234, 179, 8, 0.12);
+}
+
 .refresh-feed-btn {
     width: 40px;
     height: 40px;
@@ -471,7 +483,7 @@ body.dark-theme .ambient-glow {
 
 /* Stats Widget */
 .stats-widget {
-    background: linear-gradient(135deg, hsla(222, 25%, 11%, 0.75) 0%, hsla(222, 25%, 8%, 0.75) 100%);
+    background: linear-gradient(135deg, var(--bg-glass) 0%, var(--input-bg) 100%);
 }
 
 .stats-widget h3 {
