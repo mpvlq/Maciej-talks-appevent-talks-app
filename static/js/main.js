@@ -97,8 +97,15 @@ function setViewMode(mode) {
 function initEventListeners() {
     // Theme toggle
     document.getElementById('theme-toggle').addEventListener('click', () => {
+        const body = document.body;
+        body.classList.add('theme-transition');
+        
         const nextTheme = appState.theme === 'dark' ? 'light' : 'dark';
         setTheme(nextTheme);
+        
+        setTimeout(() => {
+            body.classList.remove('theme-transition');
+        }, 350);
     });
 
     // View toggles

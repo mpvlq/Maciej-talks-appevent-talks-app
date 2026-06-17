@@ -23,6 +23,17 @@
     --z-drawer: 1000;
 }
 
+/* Force synchronized transitions across all components during theme toggling */
+body.theme-transition,
+body.theme-transition * {
+    transition: background 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important,
+                background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important,
+                color 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important,
+                border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important,
+                box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important,
+                opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
 /* Dark Mode Tokens (Default) */
 body.dark-theme {
     --bg-app: hsl(222, 25%, 8%);
