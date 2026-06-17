@@ -52,6 +52,19 @@
                 <button id="refresh-feed-btn" class="refresh-feed-btn" aria-label="Force refresh feed data" title="Force Refresh Feed">
                     <i class="fa-solid fa-arrows-rotate"></i>
                 </button>
+                <div class="shortcuts-wrapper">
+                    <button class="shortcuts-btn" aria-label="Keyboard Shortcuts Help" title="Keyboard Shortcuts Info">
+                        <i class="fa-regular fa-keyboard"></i>
+                    </button>
+                    <div class="shortcuts-tooltip glass">
+                        <h4>Keyboard Shortcuts</h4>
+                        <ul>
+                            <li><kbd>/</kbd> Focus Search</li>
+                            <li><kbd>Esc</kbd> Close Drawer</li>
+                            <li><kbd>T</kbd> Toggle Theme</li>
+                        </ul>
+                    </div>
+                </div>
                 <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle Theme">
                     <i class="fa-solid fa-moon theme-icon"></i>
                 </button>
@@ -181,13 +194,33 @@
                     </div>
                 </div>
 
-                <!-- Feed Loader -->
-                <div id="feed-loader" class="loader-container">
-                    <div class="spinner">
+                <!-- Feed Loader (Skeleton Shimmer UI) -->
+                <div id="feed-loader" class="loader-container skeleton-layout">
+                    <div class="loader-header-shimmer">
                         <div class="double-bounce1"></div>
                         <div class="double-bounce2"></div>
+                        <p>Fetching BigQuery releases...</p>
                     </div>
-                    <p>Fetching BigQuery releases...</p>
+                    <div class="skeleton-grid">
+                        <div class="skeleton-card glass">
+                            <div class="shimmer-block shim-title"></div>
+                            <div class="shimmer-block shim-text"></div>
+                            <div class="shimmer-block shim-text"></div>
+                            <div class="shimmer-block shim-footer"></div>
+                        </div>
+                        <div class="skeleton-card glass">
+                            <div class="shimmer-block shim-title"></div>
+                            <div class="shimmer-block shim-text"></div>
+                            <div class="shimmer-block shim-text"></div>
+                            <div class="shimmer-block shim-footer"></div>
+                        </div>
+                        <div class="skeleton-card glass">
+                            <div class="shimmer-block shim-title"></div>
+                            <div class="shimmer-block shim-text"></div>
+                            <div class="shimmer-block shim-text"></div>
+                            <div class="shimmer-block shim-footer"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Feed Cards Grid -->
@@ -251,6 +284,9 @@
             </a>
         </div>
     </div>
+    
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
 
     <!-- Main JavaScript File -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>

@@ -26,6 +26,15 @@ const STAGE_CLASSES = {
     'General': 'stage-general'
 };
 
+// Debouncer to optimize search performance
+function debounce(func, wait) {
+    let timeout;
+    return function(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+}
+
 // ==========================================
 // INITIALIZATION
 // ==========================================
@@ -112,15 +121,15 @@ function initEventListeners() {
     document.getElementById('view-grid').addEventListener('click', () => setViewMode('grid'));
     document.getElementById('view-list').addEventListener('click', () => setViewMode('list'));
 
-    // Global Search
+    // Global Search (with 150ms debounce)
     const searchInput = document.getElementById('global-search');
     const clearSearchBtn = document.getElementById('clear-search-btn');
 
-    searchInput.addEventListener('input', (e) => {
+    searchInput.addEventListener('input', debounce((e) => {
         appState.filters.search = e.target.value.trim();
         clearSearchBtn.style.display = appState.filters.search ? 'block' : 'none';
         applyFiltersAndRender();
-    });
+    }, 150));
 
     clearSearchBtn.addEventListener('click', () => {
         searchInput.value = '';
@@ -142,6 +151,22 @@ function initEventListeners() {
         // Escape closes drawer
         if (e.key === 'Escape') {
             closeDrawer();
+        }
+
+        // T toggles dark/light theme (if not typing in text field)
+        if (e.key.toLowerCase() === 't' && document.activeElement !== searchInput && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            const nextTheme = appState.theme === 'dark' ? 'light' : 'dark';
+            
+            // Add transition class to body during shortcut toggle
+            const body = document.body;
+            body.classList.add('theme-transition');
+            setTheme(nextTheme);
+            setTimeout(() => {
+                body.classList.remove('theme-transition');
+            }, 350);
+            
+            showToast(`Switched to ${nextTheme === 'dark' ? 'Dark' : 'Light'} mode`, 'info');
         }
     });
 
@@ -661,6 +686,8 @@ function renderFeed() {
             e.stopPropagation();
             exportToCSV(release);
             
+            showToast(`Exported update for ${release.iso_date} to CSV`, 'success');
+            
             // Visual success feedback
             const icon = cardCsvBtn.querySelector('i');
             icon.className = 'fa-solid fa-check';
@@ -680,6 +707,8 @@ function renderFeed() {
             const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(release.id)}`;
             
             navigator.clipboard.writeText(shareUrl).then(() => {
+                showToast('Release link copied to clipboard!', 'success');
+                
                 const icon = cardCopyBtn.querySelector('i');
                 icon.className = 'fa-solid fa-check';
                 cardCopyBtn.classList.add('copied');
@@ -785,8 +814,9 @@ function openDrawer(release) {
     const tagsContainer = document.getElementById('drawer-tags-container');
     tagsContainer.innerHTML = release.tags.map(tag => `<span class="card-tag" style="font-size:0.8rem;padding:4px 10px;">${tag}</span>`).join('');
     
-    // Content HTML
-    document.getElementById('drawer-content').innerHTML = release.html;
+    // Content HTML (with search highlighting inside drawer)
+    const highlightedContent = highlightHTML(release.html, appState.filters.search);
+    document.getElementById('drawer-content').innerHTML = highlightedContent;
     
     // Official Docs link button
     const docsBtn = document.getElementById('drawer-docs-btn');
@@ -794,7 +824,7 @@ function openDrawer(release) {
     
     // Reset copy button status
     const copyBtn = document.getElementById('drawer-copy-btn');
-    copyBtn.innerHTML = `<i class="fa-regular fa-copy"></i> Copy Content Link`;
+    copyBtn.innerHTML = `<i class="fa-regular fa-copy"></i> Copy Link`;
     copyBtn.classList.remove('btn-primary');
     copyBtn.classList.add('btn-secondary');
     
@@ -822,6 +852,8 @@ function copyDrawerLink() {
     const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(activeDrawerRelease.id)}`;
     
     navigator.clipboard.writeText(shareUrl).then(() => {
+        showToast('Link copied to clipboard!', 'success');
+        
         const copyBtn = document.getElementById('drawer-copy-btn');
         copyBtn.innerHTML = `<i class="fa-solid fa-check"></i> Link Copied!`;
         copyBtn.classList.remove('btn-secondary');
@@ -829,7 +861,7 @@ function copyDrawerLink() {
         
         setTimeout(() => {
             if (activeDrawerRelease) {
-                copyBtn.innerHTML = `<i class="fa-regular fa-copy"></i> Copy Content Link`;
+                copyBtn.innerHTML = `<i class="fa-regular fa-copy"></i> Copy Link`;
                 copyBtn.classList.remove('btn-primary');
                 copyBtn.classList.add('btn-secondary');
             }
@@ -867,6 +899,7 @@ async function handleManualRefresh() {
     setTimeout(() => {
         refreshBtn.classList.remove('spinning');
         refreshBtn.removeAttribute('disabled');
+        showToast('Release feed successfully refreshed!', 'info');
     }, 600);
 }
 
@@ -888,6 +921,28 @@ function tweetRelease(release) {
     const twitterIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(shareUrl)}&hashtags=${hashtags}`;
     
     window.open(twitterIntentUrl, '_blank');
+}
+
+// Show standard toast notifications
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    
+    const iconClass = type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-info';
+    toast.innerHTML = `<i class="${iconClass}"></i><span>${message}</span>`;
+    
+    container.appendChild(toast);
+    
+    // Auto remove toast after 3 seconds with standard ease-out transitions
+    setTimeout(() => {
+        toast.classList.add('fade-out');
+        setTimeout(() => {
+            toast.remove();
+        }, 300);
+    }, 3000);
 }
 
 // Export a single release update to a CSV file download
