@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Explorer</title>
+    <meta name="description" content="A premium, real-time interactive dashboard to search, filter, and analyze BigQuery release notes and updates. Stay up to date with Google Cloud BigQuery.">
+    <!-- Google Fonts: Outfit (headings) & Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="dark-theme">
+    <!-- Background glow grids for futuristic glassmorphic ambient styling -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon-wrapper">
+                    <i class="fa-solid fa-database logo-icon"></i>
+                    <div class="logo-glow"></div>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery <span>Release Explorer</span></h1>
+                    <p class="subtitle">Google Cloud Feed Hub</p>
+                </div>
+            </div>
+
+            <!-- Search Area in Header -->
+            <div class="search-bar-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="global-search" placeholder="Search release titles, keywords, code elements..." aria-label="Search release notes">
+                <button id="clear-search-btn" class="clear-btn" title="Clear search" style="display: none;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="search-shortcut">/</div>
+            </div>
+
+            <div class="header-actions">
+                <div class="cache-status" id="cache-indicator">
+                    <i class="fa-solid fa-cloud-arrow-down status-icon"></i>
+                    <span id="cache-text">Checking feed...</span>
+                </div>
+                <button id="refresh-feed-btn" class="refresh-feed-btn" aria-label="Force refresh feed data" title="Force Refresh Feed">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle Theme">
+                    <i class="fa-solid fa-moon theme-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD BODY -->
+        <div class="dashboard-layout">
+            <!-- SIDEBAR FILTERS -->
+            <aside class="sidebar" aria-label="Filters and statistics">
+                <!-- Statistics Card -->
+                <div class="sidebar-widget stats-widget glass">
+                    <h3><i class="fa-solid fa-chart-simple"></i> Quick Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-value" id="stat-total">-</span>
+                            <span class="stat-label">Total Notes</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value text-ga" id="stat-ga">-</span>
+                            <span class="stat-label">GA Stage</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value text-beta" id="stat-beta">-</span>
+                            <span class="stat-label">Beta Stage</span>
+                        </div>
+                        <div class="stat-box font-small">
+                            <span class="stat-value text-deprecated" id="stat-deprecated">-</span>
+                            <span class="stat-label">Deprecated</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stage Filter -->
+                <div class="sidebar-widget glass">
+                    <div class="widget-header">
+                        <h3><i class="fa-solid fa-circle-nodes"></i> Release Stage</h3>
+                        <button class="clear-filter-link" id="clear-stages-btn">Reset</button>
+                    </div>
+                    <div class="filter-options-list" id="stages-filter-group">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Update Type Filter -->
+                <div class="sidebar-widget glass">
+                    <div class="widget-header">
+                        <h3><i class="fa-solid fa-tags"></i> Update Type</h3>
+                        <button class="clear-filter-link" id="clear-types-btn">Reset</button>
+                    </div>
+                    <div class="filter-options-list" id="types-filter-group">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Topic Tags Filter -->
+                <div class="sidebar-widget glass">
+                    <div class="widget-header">
+                        <h3><i class="fa-solid fa-compass"></i> Topics & Areas</h3>
+                        <button class="clear-filter-link" id="clear-tags-btn">Reset</button>
+                    </div>
+                    <div class="tag-cloud" id="tags-filter-group">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Date Range Filter -->
+                <div class="sidebar-widget glass">
+                    <div class="widget-header">
+                        <h3><i class="fa-solid fa-calendar-days"></i> Time Window</h3>
+                        <button class="clear-filter-link" id="clear-dates-btn">Reset</button>
+                    </div>
+                    <div class="date-filter-inputs">
+                        <div class="input-group">
+                            <label for="date-start">From</label>
+                            <input type="date" id="date-start" aria-label="Start date">
+                        </div>
+                        <div class="input-group">
+                            <label for="date-end">To</label>
+                            <input type="date" id="date-end" aria-label="End date">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <p>BigQuery Release Notes Explorer</p>
+                    <p class="copyright">&copy; 2026 Powered by Flask & CSS</p>
+                </div>
+            </aside>
+
+            <!-- MAIN FEED AREA -->
+            <main class="main-content">
+                <!-- Filters Active Bar -->
+                <div class="active-filters-bar glass" id="active-filters-container" style="display: none;">
+                    <span class="active-label">Active Filters:</span>
+                    <div class="active-tags-list" id="active-tags-list">
+                        <!-- Tags rendered here -->
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" id="reset-all-filters-btn">
+                        <i class="fa-solid fa-trash-can"></i> Clear All
+                    </button>
+                </div>
+
+                <!-- Sorting & View Toolbar -->
+                <div class="toolbar glass">
+                    <div class="results-count">
+                        Showing <strong id="displayed-count">0</strong> of <strong id="total-count">0</strong> updates
+                    </div>
+                    <div class="toolbar-actions">
+                        <div class="sort-selector">
+                            <label for="sort-select"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort by</label>
+                            <select id="sort-select">
+                                <option value="date-desc">Newest First</option>
+                                <option value="date-asc">Oldest First</option>
+                                <option value="type-asc">Type (A-Z)</option>
+                                <option value="stage-asc">Stage</option>
+                            </select>
+                        </div>
+                        <div class="view-toggle">
+                            <button id="view-grid" class="view-btn active" title="Grid View">
+                                <i class="fa-solid fa-grip-vertical"></i>
+                            </button>
+                            <button id="view-list" class="view-btn" title="List View">
+                                <i class="fa-solid fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed Loader -->
+                <div id="feed-loader" class="loader-container">
+                    <div class="spinner">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <p>Fetching BigQuery releases...</p>
+                </div>
+
+                <!-- Feed Cards Grid -->
+                <div id="releases-feed" class="releases-grid grid-layout" style="display: none;">
+                    <!-- Appended dynamically by JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state-card glass" style="display: none;">
+                    <div class="empty-icon-wrapper">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <h2>No Release Notes Match Your Search</h2>
+                    <p>Try broadening your keywords, resetting filters, or selecting a different date range.</p>
+                    <button id="empty-reset-btn" class="btn btn-primary">
+                        <i class="fa-solid fa-rotate-left"></i> Reset All Filters
+                    </button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- DETAILS DRAWER (SLIDING PANEL) -->
+    <div class="details-drawer-overlay" id="drawer-overlay"></div>
+    <div class="details-drawer" id="details-drawer" aria-modal="true" role="dialog" aria-labelledby="drawer-title">
+        <div class="drawer-header">
+            <div class="drawer-meta-info">
+                <span class="drawer-date" id="drawer-date">Date</span>
+                <span class="drawer-relative-time" id="drawer-time">Time</span>
+            </div>
+            <button class="drawer-close-btn" id="drawer-close" aria-label="Close details dialog">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="drawer-body">
+            <div class="drawer-badges">
+                <span class="badge" id="drawer-badge-type">Type</span>
+                <span class="badge" id="drawer-badge-stage">Stage</span>
+            </div>
+            <h2 id="drawer-title" class="drawer-title">Release Details</h2>
+            
+            <div class="drawer-tags" id="drawer-tags-container">
+                <!-- Dynamic Tags -->
+            </div>
+
+            <hr class="drawer-divider">
+
+            <div class="drawer-content-body html-content" id="drawer-content">
+                <!-- Rendered release note HTML -->
+            </div>
+        </div>
+        <div class="drawer-footer">
+            <button id="drawer-copy-btn" class="btn btn-secondary btn-full">
+                <i class="fa-regular fa-copy"></i> Copy Link
+            </button>
+            <button id="drawer-tweet-btn" class="btn btn-tweet btn-full">
+                <i class="fa-brands fa-x-twitter"></i> Tweet
+            </button>
+            <a id="drawer-docs-btn" href="#" target="_blank" class="btn btn-primary btn-full text-center">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Docs
+            </a>
+        </div>
+    </div>
+
+    <!-- Main JavaScript File -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
