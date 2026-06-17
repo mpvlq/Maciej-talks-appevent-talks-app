@@ -634,11 +634,39 @@ function renderFeed() {
             
             <div class="card-footer">
                 <div class="card-tags">${tagsHtml}</div>
-                <button class="card-action-btn" title="View details">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
+                <div class="card-actions-wrapper">
+                    <button class="card-copy-btn" title="Copy link to clipboard" aria-label="Copy release note link">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                    <button class="card-action-btn" title="View details" aria-label="View details">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
             </div>
         `;
+        
+        // Copy to clipboard click event (preventing drawer toggle)
+        const cardCopyBtn = card.querySelector('.card-copy-btn');
+        cardCopyBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            
+            const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(release.id)}`;
+            
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                const icon = cardCopyBtn.querySelector('i');
+                icon.className = 'fa-solid fa-check';
+                cardCopyBtn.classList.add('copied');
+                cardCopyBtn.title = 'Link copied!';
+                
+                setTimeout(() => {
+                    icon.className = 'fa-regular fa-copy';
+                    cardCopyBtn.classList.remove('copied');
+                    cardCopyBtn.title = 'Copy link to clipboard';
+                }, 2000);
+            }).catch(err => {
+                console.error("Could not copy link: ", err);
+            });
+        });
         
         // Click and Enter key events to inspect release item
         const openAction = () => openDrawer(release);

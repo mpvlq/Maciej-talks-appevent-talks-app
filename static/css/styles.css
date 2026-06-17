@@ -1091,7 +1091,13 @@ body.dark-theme .ambient-glow {
     border: 1px solid var(--border-glass);
 }
 
-.card-action-btn {
+.card-actions-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-copy-btn, .card-action-btn {
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -1101,7 +1107,20 @@ body.dark-theme .ambient-glow {
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
     transition: all var(--transition-fast);
+}
+
+.card-copy-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--text-primary);
+    background: rgba(6, 182, 212, 0.15);
+}
+
+.card-copy-btn.copied {
+    border-color: var(--accent-teal);
+    color: white;
+    background: var(--accent-teal);
 }
 
 .release-card:hover .card-action-btn {
