@@ -635,6 +635,9 @@ function renderFeed() {
             <div class="card-footer">
                 <div class="card-tags">${tagsHtml}</div>
                 <div class="card-actions-wrapper">
+                    <button class="card-csv-btn" title="Export this update to CSV" aria-label="Export update to CSV">
+                        <i class="fa-solid fa-file-csv"></i>
+                    </button>
                     <button class="card-copy-btn" title="Copy link to clipboard" aria-label="Copy release note link">
                         <i class="fa-regular fa-copy"></i>
                     </button>
@@ -644,6 +647,23 @@ function renderFeed() {
                 </div>
             </div>
         `;
+        
+        // Export to CSV click event (preventing drawer toggle)
+        const cardCsvBtn = card.querySelector('.card-csv-btn');
+        cardCsvBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            exportToCSV(release);
+            
+            // Visual success feedback
+            const icon = cardCsvBtn.querySelector('i');
+            icon.className = 'fa-solid fa-check';
+            cardCsvBtn.classList.add('copied');
+            
+            setTimeout(() => {
+                icon.className = 'fa-solid fa-file-csv';
+                cardCsvBtn.classList.remove('copied');
+            }, 1500);
+        });
         
         // Copy to clipboard click event (preventing drawer toggle)
         const cardCopyBtn = card.querySelector('.card-copy-btn');
@@ -861,4 +881,49 @@ function tweetRelease(release) {
     const twitterIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(shareUrl)}&hashtags=${hashtags}`;
     
     window.open(twitterIntentUrl, '_blank');
+}
+
+// Export a single release update to a CSV file download
+function exportToCSV(release) {
+    if (!release) return;
+    
+    const headers = ['ID', 'Date', 'ISO Date', 'Type', 'Stage', 'Tags', 'Documentation Link', 'Description'];
+    
+    // Escapes text fields containing double quotes or commas standardly for CSV parsing
+    const cleanField = (str) => {
+        if (!str) return '""';
+        const escaped = str.replace(/"/g, '""').replace(/\r?\n|\r/g, ' ');
+        return `"${escaped}"`;
+    };
+    
+    const tagsStr = release.tags.join('; ');
+    
+    const row = [
+        cleanField(release.id),
+        cleanField(release.date),
+        cleanField(release.iso_date),
+        cleanField(release.type),
+        cleanField(release.stage),
+        cleanField(tagsStr),
+        cleanField(release.link),
+        cleanField(release.text)
+    ];
+    
+    const csvContent = headers.join(',') + '\n' + row.join(',');
+    
+    // Generate a file download in the browser
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    
+    // Format descriptive filename (e.g. BQ_Release_Feature_2026-06-17.csv)
+    const sanitizedType = release.type.replace(/\s+/g, '_');
+    const filename = `BQ_Release_${sanitizedType}_${release.iso_date}.csv`;
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 }

@@ -1097,7 +1097,7 @@ body.dark-theme .ambient-glow {
     gap: 8px;
 }
 
-.card-copy-btn, .card-action-btn {
+.card-copy-btn, .card-csv-btn, .card-action-btn {
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -1118,6 +1118,18 @@ body.dark-theme .ambient-glow {
 }
 
 .card-copy-btn.copied {
+    border-color: var(--accent-teal);
+    color: white;
+    background: var(--accent-teal);
+}
+
+.card-csv-btn:hover {
+    border-color: var(--accent-orange);
+    color: var(--text-primary);
+    background: rgba(249, 115, 22, 0.15);
+}
+
+.card-csv-btn.copied {
     border-color: var(--accent-teal);
     color: white;
     background: var(--accent-teal);
